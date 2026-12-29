@@ -1,6 +1,0 @@
-{
-  "meta": {
-    "title": "Credential Manager",
-    "description": "A local encrypted credential panel: store, reveal, and copy account credentials with TOTP, health checks, folder import, and encrypted export/import."
-  }
-}

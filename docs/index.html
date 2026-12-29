@@ -163,8 +163,10 @@ function editHtml(e){
   <div class="form-card"><div class="head"><strong>字段</strong><span class="badge">每行可改名、换格式、标机密、调顺序</span></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px">
       <label>账号 <input type="text" id="fAccount" value="${esc(isNew?'':e.account)}" placeholder="用户名 / 邮箱"></label>
-      <label>密码 <input type="text" id="fPassword" value="${esc(isNew?'':e.password)}" placeholder="留空表示不改"></label>
+      <label>密码 <span style="display:flex;gap:6px"><input type="password" id="fPassword" value="${esc(isNew?'':e.password)}" placeholder="留空表示不改"><button type="button" class="btn-sm" onclick="demoEye('fPassword',this)" title="点击查看密码">👁</button></span></label>
     </div>
+    <div id="fRows"></div>
+    <button type="button" class="btn-sm" onclick="demoAddRow()">＋ 手工加一行</button>
     <label style="display:inline-flex"><input type="checkbox" onchange="demoGenerate()"> 演示随机生成（20 位字母+数字，不含特殊符号）</label>
   </div>
   <div class="form-card"><div class="head"><strong>分组与标签</strong></div>
@@ -177,6 +179,8 @@ function editHtml(e){
   <div class="form-actions"><button class="btn-dark" onclick="saveEdit(${e.id},${isNew})">保存</button><button onclick="editing=null;render()">取消</button></div>`;
 }
 function demoGenerate(){$('fPassword').value=Array.from({length:20},()=>'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*57)]).join('');toast('演示：已生成 20 位强密码（点「保存」才生效）')}
+function demoEye(id,btn){const el=$(id);if(!el)return;const show=el.type==='password';el.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.title=show?'隐藏密码':'点击查看密码'}
+function demoAddRow(){const box=$('fRows');if(!box)return;const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;margin-bottom:6px';d.innerHTML='<input placeholder="字段名称" style="flex:0 0 34%"><input placeholder="字段内容" style="flex:1"><button type="button" class="btn-sm" title="标机密">🔓</button><button type="button" class="btn-sm" title="删除这一行">×</button>';d.querySelector('button').onclick=function(){const inp=d.querySelectorAll('input')[1];const secret=inp.type==='password';inp.type=secret?'text':'password';this.textContent=secret?'🙈':'🔒';this.title=secret?'隐藏这一行':'显示这一行'};d.querySelectorAll('button')[1].onclick=()=>d.remove();box.appendChild(d)}
 function startEdit(id){editing=id;selected=id;render()}
 function newEntry(){const id=Math.max(0,...entries.map(e=>e.id))+1;entries.unshift({id,title:'',type:'login',group:'工作',account:'',password:'',tags:[],note:'',policy:'allow',updated:'刚刚',_new:true});selected=id;editing=id;filter={group:'全部',type:null};render()}
 function saveEdit(id,isNew){const e=entries.find(x=>x.id===id);e.title=$('fTitle').value.trim()||'未命名示例条目';e.type=$('fType').value;e.account=$('fAccount').value.trim();e.password=$('fPassword').value.trim();e.group=$('fGroup').value.trim()||'未分组';e.tags=$('fTags').value.split(/[,，]/).map(s=>s.trim()).filter(Boolean);e.note=$('fNote').value.trim();e.updated='刚刚';delete e._new;editing=null;render();toast('演示：已保存（仅保存在当前页面内存）')}
@@ -196,10 +200,13 @@ function openAuth(){
 function openGuide(){
   modal(`<div style="font-size:13px;color:var(--muted)">🔑 凭据引导 · 会话缺凭据时弹出</div><h3>保存到凭据库</h3><div class="sub">标题、类型、地址、账号、备注等由 AI 预填，主人只填密码。</div>
   <div class="summary"><div><strong>名称</strong>　示例 · 新服务</div><div><strong>类型</strong>　网站登录　<strong>账号</strong>　demo_user</div></div>
-  <label style="display:block;font-size:13px">密码 <input type="password" id="gPass" placeholder="主人亲手填写" style="width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:8px"></label>
+  <label style="display:block;font-size:13px">密码 <span style="display:flex;gap:6px;margin-top:5px"><input type="password" id="gPass" placeholder="主人亲手填写" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:8px"><button type="button" class="btn-sm" onclick="demoEye('gPass',this)" title="点击查看密码">👁</button></span></label>
+  <div id="gRows" style="margin-top:8px"></div>
+  <button type="button" class="btn-sm" style="margin-top:6px" onclick="demoGuideAdd()">＋ 手工加输入框</button>
   <label style="display:inline-flex;margin-top:8px;font-size:12px"><input type="checkbox" id="gSym"> 含符号（部分应用不支持）</label>
   <div class="foot"><button onclick="closeModal()">取消</button><button class="btn-sm" onclick="document.getElementById('gPass').value=Array.from({length:20},()=>'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random()*57)]).join('')">🎲 随机生成</button><button class="btn-dark" onclick="closeModal();toast('演示：已加密入库，明文不进对话')">保存到凭据库</button></div>`);
 }
+function demoGuideAdd(){const box=$('gRows');if(!box)return;const d=document.createElement('div');d.style.cssText='display:flex;gap:6px;margin-bottom:6px';d.innerHTML='<input placeholder="字段名称，例如 恢复码" style="flex:0 0 34%;border:1px solid var(--line);border-radius:8px;padding:7px"><input type="text" placeholder="字段内容" style="flex:1;border:1px solid var(--line);border-radius:8px;padding:7px"><button type="button" class="btn-sm" title="标机密">🔓</button><button type="button" class="btn-sm" title="删除这一行">×</button>';d.querySelector('button').onclick=function(){const inp=d.querySelectorAll('input')[1];const secret=inp.type==='password';inp.type=secret?'text':'password';this.textContent=secret?'🙈':'🔒';this.title=secret?'隐藏这一行':'显示这一行'};d.querySelectorAll('button')[1].onclick=()=>d.remove();box.appendChild(d)}
 function openSettings(){
   modal(`<h3>⚙ 设置</h3><div class="sub">改动立即生效，写入当前库的 config.json（示例）。</div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">
