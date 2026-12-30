@@ -1,6 +1,6 @@
 {
   "name": "dsh-credential-vault",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Local encrypted credential vault with a click-first panel for DeepSeek Harness.",
   "keywords": [
     "dsh-plugin",
